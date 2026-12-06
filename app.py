@@ -1,240 +1,80 @@
-
 import streamlit as st
 import joblib
 from pathlib import Path
+from html import escape
 from preprocessing import preprocess_input, education_mapping
 
-# ==========================================
-# 1. PAGE CONFIGURATION
-# ==========================================
-
-st.set_page_config(
-    page_title="Census Income Prediction",
-    page_icon="📊",
-    layout="wide"
-)
-
-# ==========================================
-# 2. LOAD MODEL
-# ==========================================
+st.set_page_config(page_title='Census Income Prediction', page_icon='📊', layout='wide')
+st.markdown('''<style>
+.stApp {background:#F1F4F8;color:#142438;}
+.block-container {max-width:1100px;padding-top:2.5rem;}
+.hero {background:#142438;color:white;padding:32px;border-radius:18px;margin-bottom:24px;}
+.hero h1 {color:white;margin:8px 0;font-size:2.3rem;}
+.eyebrow {color:#D6B77A;letter-spacing:3px;font-size:12px;font-weight:700;}
+.kpi {background:white;border:1px solid #E1E7EF;border-top:3px solid #D6B77A;border-radius:12px;padding:20px;margin-bottom:16px;color:#142438;}
+.kpi small {color:#64748B;letter-spacing:1px;}.kpi strong {display:block;font-size:28px;margin-top:8px;}
+[data-testid="stForm"] {background:white;border:1px solid #E1E7EF;border-radius:16px;padding:24px;}
+.stApp h2,.stApp h3,.stApp label {color:#142438;}
+.stFormSubmitButton button {background:#142438;color:white;border:0;border-radius:9px;min-height:48px;}
+.stFormSubmitButton button:hover {background:#28435F;color:white;}
+.result {background:white;border:1px solid #E1E7EF;border-radius:16px;padding:24px;color:#142438;display:flex;align-items:center;gap:28px;flex-wrap:wrap;}
+.ring {width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;}
+.ring-inner {background:white;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.result small {color:#64748B;}.result h2 {margin:8px 0;}.legend {line-height:2;}
+</style>''', unsafe_allow_html=True)
 
 @st.cache_resource
 def load_model():
-    model_path = (
-        Path(__file__).parent /
-        "final_income_model.joblib"
-    )
-
-    return joblib.load(model_path)
+    return joblib.load(Path(__file__).parent / 'final_income_model.joblib')
 
 artifact = load_model()
-
 model = artifact['model']
 feature_columns = artifact['feature_columns']
 
-# ==========================================
-# 3. HEADER
-# ==========================================
+def options(prefix):
+    return [c[len(prefix)+1:] for c in feature_columns if c.startswith(prefix+'_')]
 
-st.title("📊 Census Income Prediction")
+def select(label, values, default):
+    return st.selectbox(label, values, index=values.index(default) if default in values else 0)
 
-st.caption(
-    "Dream Team | Data Science Final Project"
-)
+st.markdown('''<div class="hero"><div class="eyebrow">DREAM TEAM / DATA SCIENCE</div><h1>Census Income Prediction</h1><p>Machine Learning · Income Classification</p><div style="width:65px;height:3px;background:#D6B77A;margin:18px 0"></div><div>Explore annual income predictions through demographic and employment insights.</div></div>''', unsafe_allow_html=True)
+for col, label, value in zip(st.columns(3), ['MODEL ALGORITHM','TEST ACCURACY','MODEL FEATURES'], [artifact['model_name'],'81%',len(feature_columns)]):
+    col.markdown(f'<div class="kpi"><small>{label}</small><strong>{escape(str(value))}</strong></div>', unsafe_allow_html=True)
 
-st.write(
-    "Predict annual income based on "
-    "demographic and employment information."
-)
-
-# ==========================================
-# 4. MODEL INFORMATION
-# ==========================================
-
-m1, m2, m3 = st.columns(3)
-
-m1.metric("Algorithm", artifact['model_name'])
-m2.metric("Test Accuracy", "81%")
-m3.metric("Total Features", len(feature_columns))
-
-st.divider()
-
-# ==========================================
-# 5. CATEGORY OPTIONS
-# ==========================================
-
-def get_options(prefix):
-
-    return [
-        col[len(prefix) + 1:]
-        for col in feature_columns
-        if col.startswith(prefix + "_")
-    ]
-
-# ==========================================
-# 6. USER INPUT FORM
-# ==========================================
-
-with st.form("income_form"):
-
-    st.subheader("Personal Information")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        age = st.number_input(
-            "Age",
-            min_value=17,
-            max_value=90,
-            value=35
-        )
-
-        education = st.selectbox(
-            "Education",
-            list(education_mapping.keys())
-        )
-
-        relationship = st.selectbox(
-            "Relationship",
-            get_options("Relationship")
-        )
-
-    with col2:
-
-        gender = st.selectbox(
-            "Gender",
-            get_options("Gender")
-        )
-
-        marital_status = st.selectbox(
-            "Marital Status",
-            get_options("Marital Status")
-        )
-
+with st.form('income_form'):
+    st.subheader('Personal Information')
+    c1,c2=st.columns(2)
+    with c1:
+        age=st.number_input('Age',17,90,35)
+        education=select('Education',list(education_mapping),'Bachelors')
+        relationship=select('Relationship',options('Relationship'),'Not-in-family')
+    with c2:
+        gender=select('Gender',options('Gender'),'Female')
+        marital=select('Marital Status',options('Marital Status'),'Never-married')
     st.divider()
-
-    st.subheader("Employment Information")
-
-    col3, col4 = st.columns(2)
-
-    with col3:
-
-        workclass = st.selectbox(
-            "Workclass",
-            get_options("Workclass")
-        )
-
-        hours = st.number_input(
-            "Working Hours per Week",
-            min_value=1,
-            max_value=99,
-            value=40
-        )
-
-    with col4:
-
-        occupation = st.selectbox(
-            "Occupation",
-            get_options("Occupation")
-        )
-
-    submitted = st.form_submit_button(
-        "Predict Income",
-        type="primary",
-        use_container_width=True
-    )
-
-# ==========================================
-# 7. PREPROCESSING AND PREDICTION
-# ==========================================
+    st.subheader('Employment Information')
+    c3,c4=st.columns(2)
+    with c3:
+        workclass=select('Workclass',options('Workclass'),'Private')
+        hours=st.number_input('Working Hours per Week',1,99,40)
+    with c4:
+        occupation=select('Occupation',options('Occupation'),'Prof-specialty')
+    submitted=st.form_submit_button('Predict Annual Income',type='primary',use_container_width=True)
 
 if submitted:
-
-    input_data = {
-        'Age': age,
-        'Hours per Week': hours,
-        'Education': education,
-        'Workclass': workclass,
-        'Marital Status': marital_status,
-        'Occupation': occupation,
-        'Relationship': relationship,
-        'Gender': gender
-    }
-
-    processed_data = preprocess_input(
-        input_data,
-        feature_columns
-    )
-
-    prediction = model.predict(
-        processed_data
-    )[0]
-
-    probability = dict(zip(
-        model.classes_,
-        model.predict_proba(processed_data)[0]
-    ))
-
-    # ======================================
-    # 8. PREDICTION RESULT
-    # ======================================
-
-    st.divider()
-
-    st.subheader("Prediction Result")
-
-    if prediction == 1:
-
-        st.success(
-            "Predicted Annual Income: > $50,000"
-        )
-
-    else:
-
-        st.info(
-            "Predicted Annual Income: ≤ $50,000"
-        )
-
-    col5, col6 = st.columns(2)
-
-    with col5:
-
-        st.metric(
-            "Income ≤ $50K",
-            f"{probability[0]:.2%}"
-        )
-
-        st.progress(float(probability[0]))
-
-    with col6:
-
-        st.metric(
-            "Income > $50K",
-            f"{probability[1]:.2%}"
-        )
-
-        st.progress(float(probability[1]))
-
-    with st.expander("View Input Data"):
-        st.json(input_data)
-
-    with st.expander("View Preprocessed Data"):
-        st.dataframe(processed_data)
-
-# ==========================================
-# 9. FOOTER
-# ==========================================
+    input_data={'Age':age,'Hours per Week':hours,'Education':education,'Workclass':workclass,'Marital Status':marital,'Occupation':occupation,'Relationship':relationship,'Gender':gender}
+    try:
+        processed=preprocess_input(input_data,feature_columns)
+        prediction=model.predict(processed)[0]
+        scores=dict(zip(model.classes_,model.predict_proba(processed)[0]))
+        low,high=float(scores[0])*100,float(scores[1])*100
+        score=float(scores[prediction])*100
+        result='&gt; $50,000' if prediction==1 else '≤ $50,000'
+        st.markdown(f'''<div class="result"><div class="ring" style="background:conic-gradient(#142438 0% {low:.6f}%,#D6B77A {low:.6f}% 100%)"><div class="ring-inner"><strong style="font-size:25px">{score:.2f}%</strong><small>Predicted class score</small></div></div><div style="flex:1;min-width:220px"><small>INCOME CLASSIFICATION RESULT</small><h2>{result}</h2><div class="legend"><span style="color:#142438">●</span> Income ≤ $50K: <b>{low:.2f}%</b><br><span style="color:#A58649">●</span> Income &gt; $50K: <b>{high:.2f}%</b></div></div></div>''',unsafe_allow_html=True)
+    except Exception as exc:
+        st.error('Prediction failed. Please check the application logs.')
+        print(f'Prediction error: {exc}')
 
 st.divider()
-
-st.caption(
-    "Educational demonstration only. "
-    "Model scores are not calibrated probabilities. "
-    "Not intended for employment or lending decisions."
-)
-
-st.caption(
-    "Developed by Dream Team | "
-    "Census Income Classification"
-)
+st.caption('Developed by Dream Team | Data Science Final Project')
+st.caption('Educational demonstration only. Model scores are not calibrated probabilities. Not intended for employment or lending decisions.')
