@@ -1,22 +1,14 @@
 import pandas as pd
 
 education_mapping = {
-    'Preschool': 0,
-    '1st-4th': 1,
-    '5th-6th': 1,
-    '7th-8th': 2,
-    '9th': 2,
-    '10th': 3,
-    '11th': 3,
-    '12th': 3,
-    'HS-grad': 3,
-    'Some-college': 4,
-    'Assoc-voc': 5,
-    'Assoc-acdm': 5,
-    'Bachelors': 6,
-    'Masters': 7,
-    'Prof-school': 7,
-    'Doctorate': 7
+    'TK': 0,
+    'SD': 1,
+    'SMP': 2,
+    'SMA': 3,
+    'Some College': 4,
+    'Diploma': 5,
+    'Sarjana': 6,
+    'Pascasarjana': 7
 }
 
 def preprocess_input(input_data, feature_columns):
@@ -31,7 +23,7 @@ def preprocess_input(input_data, feature_columns):
     for col in ['Workclass', 'Occupation']:
         df[col] = df[col].replace('?', 'Other')
 
-    # Education mapping
+    # Education encoding
     df['Education_Group_Num'] = (
         df['Education'].map(education_mapping)
     )
@@ -44,6 +36,10 @@ def preprocess_input(input_data, feature_columns):
 
     # One Hot Encoding
     df = pd.get_dummies(df, dtype=int)
+
+    # Validate input categories
+    if set(df.columns) - set(feature_columns):
+        raise ValueError("Unexpected input category")
 
     # Align features with training data
     df = df.reindex(
