@@ -2,7 +2,7 @@
 
 **Dream Team · Final Project Data Science · DigitalSkola Batch 65**
 
-Aplikasi Streamlit ini mengklasifikasikan pendapatan tahunan ke dalam dua kelompok, **≤ $50.000** dan **> $50.000**, berdasarkan karakteristik demografis dan pekerjaan. Model dilatih dan dievaluasi di Google Colab, lalu diekspor agar bisa digunakan untuk prediksi melalui aplikasi.
+Aplikasi Streamlit ini mengklasifikasikan pendapatan tahunan ke dalam dua kelompok, **≤ $50.000** dan **> $50.000**. Model dilatih dan dievaluasi di Google Colab, lalu diekspor agar bisa digunakan untuk prediksi melalui aplikasi.
 
 ## Cara menggunakan aplikasi
 
