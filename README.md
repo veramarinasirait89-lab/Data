@@ -10,8 +10,6 @@ Aplikasi Streamlit ini mengklasifikasikan pendapatan tahunan ke dalam dua kelomp
 2. Pilih kategori pekerjaan dan jenis pekerjaan (*workclass*), lalu masukkan jumlah jam kerja per minggu.
 3. Klik **Predict Annual Income** untuk melihat kelas hasil prediksi dan skor kedua kelas.
 
-**Test Accuracy**, **Test F1**, dan **ROC-AUC** berasal dari hasil evaluasi yang tersimpan di artefak model. Skor yang muncul setelah tombol prediksi ditekan berlaku untuk profil yang baru dimasukkan. Skor tersebut belum dikalibrasi sebagai probabilitas.
-
 ## Alur prediksi
 
 1. `app.py` memuat model, daftar fitur, ambang keputusan, dan metrik evaluasi dari `final_income_model.joblib`.
@@ -49,4 +47,4 @@ Buka alamat lokal yang ditampilkan di terminal, biasanya `http://localhost:8501`
 
 ## Batasan penggunaan
 
-Proyek ini dibuat untuk demonstrasi pembelajaran. Gunakan hasilnya untuk memahami cara kerja klasifikasi pendapatan. Hindari penggunaan hasil prediksi untuk keputusan perekrutan atau pemberian pinjaman.
+Proyek ini dibuat untuk demonstrasi pembelajaran. Gunakan hasilnya untuk memahami cara kerja klasifikasi pendapatan. Pengembangan dapat dilakukan dengan menggunakan metode pemodelan dana evaluasi lainnya.
